@@ -1,60 +1,219 @@
+/* Colours and type from my "Pink Phosphor CRT" Vencord theme. */
 :root {
-  --bg: #fff;
-  --text: #1c1d1f;
-  --muted: #63666b;
-  --line: #dfe1e4;
-  --link: #174ea6;
+  --pink: #ff7eb6;
+  --bright: #ffc2de;
+  --dim: #a8567c;
+  --muted: #cf7a9f;          /* --dim, lifted so small text stays readable */
+  --line: rgba(255, 126, 182, .35);
+  --bg: #0d060a;
+  --panel: #12080d;
+  --glow: rgba(255, 126, 182, .55);
+  --font: "IBM Plex Mono", "Courier New", monospace;
+  --task: 48px;
+  color-scheme: dark;
+  scrollbar-color: var(--pink) var(--bg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #17181a;
-    --text: #e4e5e7;
-    --muted: #9b9ea4;
-    --line: #33353a;
-    --link: #9dbdf5;
-  }
-}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
 
-* { box-sizing: border-box; }
+html { background: var(--bg); scroll-padding-top: 1rem; }
 
 body {
-  max-width: 42rem;
-  margin: 0 auto;
-  padding: 4.5rem 1.5rem 5rem;
-  background: var(--bg);
-  color: var(--text);
-  font: 1rem/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  margin: 0;
+  padding: 2.5rem 1rem calc(var(--task) + 2rem);
+  background: radial-gradient(ellipse at 25% 35%, #3a142a, var(--bg) 75%) fixed;
+  color: var(--pink);
+  font: 400 .9375rem/1.65 var(--font);
 }
+
+::selection { background: var(--pink); color: var(--bg); text-shadow: none; }
 
 h1, h2, h3, p { margin: 0; }
-h1 { font-size: 1.625rem; line-height: 1.25; }
-h2 {
-  margin: 3rem 0 1.25rem;
-  padding-bottom: .4rem;
-  border-bottom: 1px solid var(--line);
-  font-size: 1.125rem;
+h1, h2, h3 { color: var(--bright); text-transform: uppercase; letter-spacing: .08em; }
+h1 { font-size: clamp(1.75rem, 8vw, 2.5rem); font-weight: 600; line-height: 1.12; text-wrap: balance; }
+h2 { font-size: .875rem; font-weight: 600; }
+h3 { font-size: .9375rem; font-weight: 600; line-height: 1.45; }
+
+a { color: var(--bright); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { background: var(--pink); color: var(--bg); text-shadow: none; }
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:is(a, button):focus-visible { outline: 2px solid var(--bright); outline-offset: 2px; }
+.win:focus { outline: none; }
+
+/* ---- name and shortcuts ---- */
+header { position: relative; max-width: 46rem; margin: 0 auto 2rem; }
+.sub { margin-top: .75rem; }
+.shortcuts { display: flex; gap: .5rem; margin: 1.25rem 0 0 -.75rem; }
+.shortcuts a {
+  display: grid;
+  justify-items: center;
+  gap: .35rem;
+  width: 5.75rem;
+  padding: .6rem .25rem;
+  border: 1px dashed transparent;
+  font-size: .8125rem;
+  text-decoration: none;
 }
-h3 { font-size: 1rem; }
+.shortcuts a:hover { background: rgba(255, 126, 182, .12); border-color: var(--line); color: var(--bright); }
+.shortcuts svg { width: 40px; fill: var(--bg); stroke: var(--pink); stroke-width: 1.5; }
 
-a { color: var(--link); text-underline-offset: .15em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
-a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+#plot { display: none; }
 
-header { margin-bottom: 2.25rem; }
-.sub { color: var(--muted); }
-nav { display: flex; gap: 1.25rem; margin-top: .6rem; }
+/* ---- windows ---- */
+main { position: relative; max-width: 46rem; margin: 0 auto; }
+.win {
+  margin-bottom: 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding-left: .9rem;
+  border-bottom: 1px solid var(--line);
+}
+.bar h2 { flex: 1; }
+.bar button { display: none; }
+.body { padding: 1.1rem; }
 
-p + p { margin-top: .75rem; }
-article + article { margin-top: 2rem; }
-article h3 { margin-bottom: .3rem; }
-.tools, .when { color: var(--muted); font-size: .875rem; }
+p + p { margin-top: .8rem; }
+article + article { margin-top: 1.75rem; padding-top: 1.75rem; border-top: 1px dashed var(--line); }
+article h3 { margin-bottom: .6rem; }
+.tools, .when { color: var(--muted); font-size: .8125rem; }
+.files { display: none; }
 
-.row { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; }
 .row + .row { margin-top: 1.5rem; }
-.when { line-height: 1.6rem; }
+@media (min-width: 560px) {
+  .row { display: grid; grid-template-columns: 10rem 1fr; gap: 1rem; }
+  .when { line-height: 1.6rem; }
+}
 
-@media (max-width: 34rem) {
-  body { padding-top: 2.5rem; }
-  .row { grid-template-columns: 1fr; gap: 0; }
+/* ---- taskbar ---- */
+.taskbar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 9000;
+  display: flex;
+  height: var(--task);
+  background: var(--bg);
+  border-top: 1px solid var(--pink);
+  font-size: .8125rem;
+}
+.taskbar nav { display: flex; flex: 1; overflow-x: auto; scrollbar-width: none; }
+.taskbar :is(a, button) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0 .9rem;
+  border-right: 1px solid var(--line);
+  color: var(--pink);
+  text-decoration: none;
+}
+.taskbar :is(a, button):focus-visible { outline-offset: -4px; }
+.taskbar :is(a, button):hover { background: rgba(255, 126, 182, .12); color: var(--bright); }
+.taskbar button { display: none; border-width: 0 0 0 1px; }
+.js #crt { display: flex; }
+#crt::before { content: "[ ]"; margin-right: .5ch; }
+#crt[aria-pressed="true"]::before { content: "[x]"; }
+#clock { display: none; align-self: center; padding: 0 1rem; border-left: 1px solid var(--line); color: var(--bright); }
+
+/* ---- CRT effect, switchable from the taskbar ---- */
+.crt body { text-shadow: 0 0 5px rgba(255, 126, 182, .3); }
+.crt h1 {
+  text-shadow: -1px 0 rgba(255, 40, 90, .45), 1px 0 rgba(40, 220, 255, .35), 0 0 12px var(--glow);
+}
+.crt body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background:
+    linear-gradient(transparent, rgba(0, 0, 0, .24) 50%, transparent) 0 0 / 100% 4px,
+    radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, .45));
+}
+.crt body::after {
+  content: "";
+  position: fixed;
+  inset: -140px 0 auto;
+  z-index: 9998;
+  height: 140px;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgba(255, 126, 182, .07), transparent);
+  animation: roll 9s linear infinite;
+}
+@keyframes roll { to { transform: translateY(calc(100vh + 140px)); } }
+
+/* ---- desktop mode: added by desktop.js on wide screens ---- */
+.desk, .desk body { height: 100%; overflow: hidden; }
+.desk body { padding: 0; }
+.desk header { position: absolute; top: 6vh; left: 3vw; width: 27vw; margin: 0; }
+.desk h1 { font-size: clamp(1.75rem, 3.5vw, 3.5rem); }
+.desk #plot {
+  position: fixed;
+  inset: 0 0 var(--task);
+  display: block;
+  width: 100%;
+  height: calc(100% - var(--task));
+  fill: none;
+  stroke: var(--dim);
+  opacity: .6;
+}
+.desk main { position: absolute; inset: 0 0 var(--task); max-width: none; pointer-events: none; }
+.desk .win {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 300px;
+  min-height: 140px;
+  max-height: 100%;
+  margin: 0;
+  overflow: hidden;
+  resize: both;
+  pointer-events: auto;
+}
+.desk .win.active { border-color: var(--pink); box-shadow: 0 0 14px rgba(255, 126, 182, .3); }
+.desk .bar { flex: none; cursor: move; user-select: none; touch-action: none; }
+.desk .active .bar { background: var(--pink); }
+.desk .active .bar :is(h2, button) { color: var(--bg); text-shadow: none; }
+.desk .bar button {
+  display: block;
+  align-self: stretch;
+  width: 38px;
+  border-left: 1px solid var(--line);
+  font-weight: 600;
+}
+.desk .active .bar button { border-color: rgba(13, 6, 10, .35); }
+.desk .bar button:hover { background: var(--bg); color: var(--bright) !important; }
+.desk .bar button:focus-visible { outline-offset: -4px; }
+.desk .active .bar button:focus-visible { outline-color: var(--bg); }
+.desk .body { flex: 1; overflow: auto; }
+.desk .win.full { inset: 0 !important; width: 100% !important; height: 100% !important; resize: none; }
+.desk .full .bar { cursor: default; }
+.desk .full :is(p, h3) { max-width: 72ch; }
+
+.desk #projects .body { display: grid; grid-template-columns: 12.5rem 1fr; padding: 0; overflow: hidden; }
+.desk .files { display: block; padding: .5rem 0; border-right: 1px solid var(--line); overflow: auto; }
+.files button { display: block; width: 100%; padding: .55rem .9rem; font-size: .8125rem; text-align: left; }
+.files button:hover { background: rgba(255, 126, 182, .12); }
+.files button:focus-visible { outline-offset: -3px; }
+.files button[aria-pressed="true"] { background: var(--pink); color: var(--bg); text-shadow: none; }
+.desk .detail { padding: 1.1rem; overflow: auto; }
+.desk article { margin: 0; padding: 0; border: 0; }
+.desk article:not(.on) { display: none; }
+
+.desk .taskbar button { display: flex; }
+.desk #clock { display: block; }
+.desk .taskbar a[aria-expanded="true"] { color: var(--bright); box-shadow: inset 0 -3px var(--pink); }
+.desk .taskbar a.active { background: var(--pink); color: var(--bg); text-shadow: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .desk .win.opening { animation: on .22s ease-out; }
+  @keyframes on { from { transform: scale(1, .01); filter: brightness(3); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crt body::after { display: none; }
 }
