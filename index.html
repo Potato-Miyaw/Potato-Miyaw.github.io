@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syed Rayan Alam Nasser</title>
+<meta name="description" content="Data science and machine learning. Projects, experience and contact details for Syed Rayan Alam Nasser, Paris.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://potato-miyaw.github.io/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Syed Rayan Alam Nasser</h1>
+  <p class="sub">Data science and machine learning, Paris</p>
+  <nav aria-label="Profiles">
+    <a href="https://github.com/Potato-Miyaw">GitHub</a>
+    <a href="https://www.linkedin.com/in/syed-rayan-alam-nasser/">LinkedIn</a>
+  </nav>
+</header>
+
+<main>
+  <p>I study data science at EPITA. Most of my work so far has been on language models that read resumes: first building a screening tool during an internship, then spending my master's thesis measuring how often that kind of system gets things wrong.</p>
+  <p>I'm looking for a six-month end-of-studies internship in data science or machine learning. The easiest way to reach me is <a href="https://www.linkedin.com/in/syed-rayan-alam-nasser/">LinkedIn</a>.</p>
+
+  <section aria-labelledby="projects">
+    <h2 id="projects">Projects</h2>
+
+    <article>
+      <h3><a href="https://github.com/Potato-Miyaw/Addressing-Bias-and-Hallucination-in-LLM-Based-Resume-Assessment-Models">Bias and hallucination in LLM resume screening</a></h3>
+      <p>Master's thesis with three classmates. We tested Gemma 2B, Qwen 1.5B and TinyLlama 1.1B on 480 synthetic resumes with controlled demographic details, and built a screening pipeline around the results.</p>
+      <p>I worked on hallucination detection, comparing five ways to check whether what a model extracts is actually in the resume. I also wrote the claim verification and the hybrid entity extraction, and did much of the backend.</p>
+      <p class="tools">Python, PyTorch, BERT, XGBoost, FastAPI, MongoDB, Streamlit</p>
+    </article>
+
+    <article>
+      <h3><a href="https://github.com/dangkien1311/DSP_LiverCancerPrediction">Liver cancer prediction pipeline</a></h3>
+      <p>A course project for four people about running a model in production. The model is simple on purpose and the data is synthetic. Airflow picks up new files, Great Expectations checks them, and predictions are served through an API.</p>
+      <p>I wrote the prediction endpoint and the database layer, and built the Grafana dashboards for data quality and drift.</p>
+      <p class="tools">Python, FastAPI, PostgreSQL, Airflow, Grafana, Docker</p>
+    </article>
+
+    <article>
+      <h3><a href="https://github.com/Potato-Miyaw/Information-Retrieval-using-Bernoulli-Process">Document search with a Bernoulli model</a></h3>
+      <p>A small desktop app that ranks text files against a query, written for an information retrieval course at VIT.</p>
+      <p class="tools">Python, Tkinter</p>
+    </article>
+  </section>
+
+  <section aria-labelledby="experience">
+    <h2 id="experience">Experience</h2>
+
+    <div class="row">
+      <p class="when">Oct 2024 – Jan 2025</p>
+      <div>
+        <h3>QuodeWorks, India</h3>
+        <p>Analyst intern. Built a tool that scores resumes against a job description with an LLM and drafts interview questions for each role. It handled over 100 resumes an hour and cut shortlisting time by 75%.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <p class="when">Jun 2023</p>
+      <div>
+        <h3>Saleh &amp; Abdulaziz Abahsain Co., Saudi Arabia</h3>
+        <p>Data analyst intern. Wrote Python scripts to get attendance records out of PDFs, then looked for trends and errors in the data for the IT and operations teams.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="education">
+    <h2 id="education">Education</h2>
+
+    <div class="row">
+      <p class="when">2025 – 2026</p>
+      <div>
+        <h3>EPITA, Paris</h3>
+        <p>Master's in Computer Science, Data Science and Analytics</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <p class="when">2020 – 2024</p>
+      <div>
+        <h3>Vellore Institute of Technology, India</h3>
+        <p>Bachelor's in Computer Science, Data Science and Analytics</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="publication">
+    <h2 id="publication">Publication</h2>
+    <p><a href="https://doi.org/10.1109/CINS63881.2024.10864449">Revolutionizing Heart Disease Prediction with Quantum-Enhanced Support Vector Machines</a>. Co-author. CINS 2024, Dubai (IEEE).</p>
+  </section>
+</main>
+
+</body>
+</html>
