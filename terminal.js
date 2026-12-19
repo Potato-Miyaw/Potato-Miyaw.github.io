@@ -23,7 +23,7 @@ function anchor(label, href) {
   return a;
 }
 
-export function startTerminal({ windows, openWindow, closeWindow, showProject, themes, getTheme, setTheme, toggleCrt, playEffect, shutDown }) {
+export function startTerminal({ windows, openWindow, closeWindow, showProject, themes, getTheme, setTheme, toggleCrt, toggleCat, isDesk, playEffect, shutDown }) {
   const projects = $$('.files button').map(b => [text(b), b.dataset.show]);
   const nicknames = { thesis: 'p-resumes', resumes: 'p-resumes', liver: 'p-liver', search: 'p-search' };
 
@@ -59,6 +59,7 @@ export function startTerminal({ windows, openWindow, closeWindow, showProject, t
       print(`Theme set to ${pick}.`);
     }],
     effect: ["play this theme's effect", () => { playEffect(); print('Done.'); }],
+    cat: ['send the cat away or call it back', () => print(!isDesk() ? 'The cat needs a bigger screen.' : toggleCat() ? 'The cat is back.' : 'The cat left.')],
     crt: ['turn the screen effect on or off', () => print(`CRT ${toggleCrt() ? 'on' : 'off'}.`)],
     clear: ['clear the screen', () => log.replaceChildren()],
     exit: ['close the terminal', () => closeWindow('terminal')],

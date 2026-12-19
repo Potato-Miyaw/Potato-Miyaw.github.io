@@ -4,6 +4,7 @@ import * as plot from './plot.js';
 import { themeEffect, onKonami } from './effects.js';
 import { startTerminal } from './terminal.js';
 import { startGame } from './game.js';
+import { startPet } from './pet.js';
 
 const root = document.documentElement;
 const $ = (s, el = document) => el.querySelector(s);
@@ -254,12 +255,13 @@ const openProject = id => {
   if (isDesk()) goTo($('#projects'));
   else $('#' + id).scrollIntoView();
 };
+const toggleCat = startPet({ main, windows: wins, isDesk });
 startTerminal({
   windows: wins.map(w => w.id),
   openWindow: id => goTo($('#' + id)),
   closeWindow: id => isDesk() && close($('#' + id)),
   showProject: openProject,
-  themes, getTheme: () => root.dataset.theme, setTheme, toggleCrt,
+  themes, getTheme: () => root.dataset.theme, setTheme, toggleCrt, toggleCat, isDesk,
   playEffect: playTheme, shutDown
 });
 startGame({ openThesis: () => openProject('p-resumes') });
