@@ -119,12 +119,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* ---- name and shortcuts ---- */
 header { position: relative; max-width: 46rem; margin: 0 auto 2rem; }
 .sub { margin-top: .75rem; }
-.shortcuts { display: flex; gap: .5rem; margin: 1.25rem 0 0 -.75rem; }
+.shortcuts { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0 0 -.75rem; }
 .shortcuts a {
   display: grid;
   justify-items: center;
   gap: .35rem;
-  width: 5.75rem;
+  width: 7rem;
   padding: .6rem .25rem;
   border: 1px dashed transparent;
   font-size: .8125rem;
@@ -134,6 +134,18 @@ header { position: relative; max-width: 46rem; margin: 0 auto 2rem; }
 .shortcuts svg { width: 40px; fill: var(--bg); stroke: var(--main); stroke-width: 1.5; }
 
 #plot { display: none; }
+.app, #points { display: none; }
+.js .app { display: block; }
+.js .shortcuts .app { display: grid; }
+.js .taskbar .app { display: flex; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+h1 button { padding: 0; text-align: left; text-transform: inherit; letter-spacing: inherit; text-shadow: inherit; text-wrap: inherit; }
+
+/* small framed buttons */
+.keys { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.key { min-width: 2.25rem; padding: .3rem .7rem; border: 1px solid var(--line); background: var(--panel); font-size: .8125rem; }
+.key:hover { border-color: var(--main); color: var(--bright); }
+.key[aria-pressed="true"] { background: var(--main); border-color: var(--main); color: var(--bg); text-shadow: none; }
 
 /* ---- windows ---- */
 main { position: relative; max-width: 46rem; margin: 0 auto; }
@@ -165,6 +177,29 @@ article h3 { margin-bottom: .6rem; }
   .when { line-height: 1.6rem; }
 }
 
+/* ---- terminal ---- */
+#term-log p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.65em; }
+#term-log .typed { color: var(--bright); }
+#term-form { display: flex; gap: 1ch; color: var(--bright); }
+#term-input { flex: 1; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; caret-color: var(--main); text-shadow: inherit; }
+#term-form:focus-within { box-shadow: 0 1px var(--line); }
+@media (max-width: 600px) { #term-input { font-size: 1rem; } } /* below 16px, iOS zooms in */
+
+/* ---- spot the fake ---- */
+#game-box :is(h3, .key):focus { outline-offset: 2px; }
+#game-box h3:focus { outline: none; }
+#game-box blockquote { margin: .7rem 0; padding: .7rem .9rem; border: 1px dashed var(--line); color: var(--bright); }
+.facts { display: grid; gap: .5rem; margin-top: .8rem; }
+.facts button { position: relative; padding: .45rem .9rem; border: 1px solid var(--line); text-align: left; line-height: 1.45; }
+.facts button:not(:disabled):hover { border-color: var(--main); color: var(--bright); background: color-mix(in srgb, var(--main) 12%, transparent); }
+.facts button:disabled { cursor: default; color: inherit; }
+.facts span { display: block; }
+.facts .picked { border-color: var(--bright); }
+.facts [data-fake]:disabled { background: var(--main); border-color: var(--main); color: var(--bg); text-shadow: none; }
+.facts [data-fake]:disabled span { color: inherit; }
+.facts em { position: absolute; top: .45rem; right: .9rem; font-size: .8125rem; font-style: normal; }
+.result > * { margin-top: .8rem; scroll-margin: 1.1rem; }
+
 /* ---- taskbar ---- */
 .taskbar {
   position: fixed;
@@ -195,7 +230,115 @@ article h3 { margin-bottom: .6rem; }
 @media (max-width: 600px) { #theme span { display: none; } }
 #crt::before { content: "[ ]"; margin-right: .5ch; }
 #crt[aria-pressed="true"]::before { content: "[x]"; }
+#off svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 #clock { display: none; align-self: center; padding: 0 1rem; border-left: 1px solid var(--line); color: var(--bright); }
+
+/* ---- start-up and shut down ---- */
+#boot { display: none; }
+.boot #boot {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: grid;
+  align-content: end;
+  padding: 2rem;
+  background: var(--bg);
+  animation: gone .2s 1.15s forwards;
+}
+#boot p { margin: 0; visibility: hidden; animation: show 0s forwards; }
+#boot p:nth-child(2) { animation-delay: .2s; }
+#boot p:nth-child(3) { animation-delay: .5s; }
+#boot p:nth-child(4) { animation-delay: .8s; }
+@keyframes show { to { visibility: visible; } }
+@keyframes gone { to { opacity: 0; visibility: hidden; } }
+
+#power {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+#power::backdrop { background: none; }
+#power[open] { display: grid; place-items: center; }
+/* Two black shutters close on a bright line, which shrinks to a dot. */
+#power::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#000, #000) top / 100% 50% no-repeat, linear-gradient(#000, #000) bottom / 100% 50.5% no-repeat;
+  animation: shut .28s ease-in;
+}
+#power::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) 0 auto;
+  height: 3px;
+  background: var(--bright);
+  box-shadow: 0 0 18px 2px var(--main);
+  animation: dot .75s ease-in forwards;
+}
+#power.waking::before { animation: shut-again .3s ease-out reverse forwards; }
+#power.waking::after, #power.waking button { display: none; }
+#power button { z-index: 1; padding: 1rem; color: var(--muted); animation: show-late .4s 1s backwards; }
+@keyframes shut { from { background-size: 100% 0, 100% 0; } }
+@keyframes shut-again { from { background-size: 100% 0, 100% 0; } }
+@keyframes dot { 0%, 30% { transform: none; } 70% { transform: scaleX(.004); opacity: 1; } 100% { transform: scaleX(0); opacity: 0; } }
+@keyframes show-late { from { opacity: 0; } }
+
+/* ---- theme effects ---- */
+.fx:not(.desk) #plot { position: fixed; inset: 0 0 var(--task); z-index: 50; display: block; width: 100%; height: calc(100% - var(--task)); opacity: .8; pointer-events: none; }
+.note {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(var(--task) + 1rem);
+  z-index: 8500;
+  width: min(22rem, 100vw - 2rem);
+  padding: 1rem;
+  background: var(--panel);
+  border: 1px solid var(--main);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--main) 30%, transparent);
+}
+.note strong { color: var(--bright); }
+.note p { margin: .3rem 0 .8rem; }
+.beam {
+  position: fixed;
+  inset: 34vh -10vw auto;
+  z-index: 8800;
+  height: 90px;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--main) 30%, #fff 46%, #fff 54%, var(--main) 70%, transparent);
+  filter: blur(3px) drop-shadow(0 0 30px var(--main));
+  transform-origin: left;
+  rotate: 4deg;
+  animation: beam 2.3s linear both;
+}
+@keyframes beam {
+  0% { transform: scale(.02, .1); opacity: .4; }
+  30% { transform: scale(.04, .5); opacity: 1; }
+  52% { transform: scale(1, .7); opacity: 1; }
+  78% { transform: scale(1, 1); opacity: 1; }
+  100% { transform: scale(1, .02); opacity: 0; }
+}
+.shake, .glitch { overflow-x: hidden; }
+.shake :is(main, header) { animation: shake .11s linear infinite alternate; }
+@keyframes shake { from { transform: translate(-4px, 2px) rotate(-.15deg); } to { transform: translate(4px, -2px) rotate(.15deg); } }
+.glitch :is(main, header, #plot) { animation: glitch .9s steps(1); }
+.glitch header { animation-delay: -.08s; }
+.glitch body { text-shadow: -3px 0 var(--fringe-l), 3px 0 var(--fringe-r); }
+@keyframes glitch {
+  0% { transform: translateX(-9px) skewX(-3deg); clip-path: inset(0 0 42% 0); }
+  18% { transform: translateX(14px); clip-path: inset(30% 0 12% 0); }
+  36% { transform: translateY(-16px) skewX(5deg); clip-path: none; }
+  54% { transform: translateX(-12px); clip-path: inset(8% 0 55% 0); }
+  72% { transform: translateY(9px) scaleY(1.04); clip-path: none; }
+  88%, 100% { transform: none; }
+}
 
 /* ---- CRT effect, switchable from the taskbar ---- */
 .crt body { text-shadow: 0 0 5px color-mix(in srgb, var(--main) 30%, transparent); }
@@ -235,10 +378,19 @@ article h3 { margin-bottom: .6rem; }
   display: block;
   width: 100%;
   height: calc(100% - var(--task));
-  fill: none;
-  stroke: var(--dim);
-  opacity: .6;
-  will-change: transform; /* own layer, so the windows aren't repainted with it */
+  cursor: crosshair;
+}
+.desk .shortcuts { display: grid; grid-template-columns: repeat(2, 7rem); }
+.desk #points { position: fixed; left: 3vw; bottom: calc(var(--task) + 1.25rem); display: block; width: min(27vw, 21rem); padding: .8rem .9rem; background: var(--panel); border: 1px solid var(--line); font-size: .8125rem; line-height: 1.5; }
+.desk #points p { margin: 0; }
+.desk #points #fit:not(:empty) { margin-top: .6rem; color: var(--bright); }
+@media (max-height: 680px) {
+  .desk #points { padding: .6rem; }
+  .desk #points p:first-child { display: none; }
+  .desk #points .keys { margin: 0; }
+  .desk .shortcuts { row-gap: 0; margin-top: .75rem; }
+  .desk .shortcuts a { padding: .35rem .25rem; }
+  .desk .shortcuts svg { width: 30px; }
 }
 .desk main { position: absolute; inset: 0 0 var(--task); max-width: none; pointer-events: none; }
 .desk .win {
