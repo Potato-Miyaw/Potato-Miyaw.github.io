@@ -199,7 +199,7 @@ crt.onclick = () => {
   try { localStorage.setItem('crt', on ? 'on' : 'off'); } catch {}
 };
 
-const themes = ['pink', 'matrix', 'miku', 'neru', 'teto'];
+const themes = ['pink', 'matrix', 'miku', 'neru', 'teto', 'godzilla'];
 function setTheme(name) {
   root.dataset.theme = name;
   const label = name[0].toUpperCase() + name.slice(1);

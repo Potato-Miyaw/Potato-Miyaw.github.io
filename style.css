@@ -65,6 +65,19 @@
   --fringe-l: rgba(255, 20, 60, .5);
   --fringe-r: rgba(210, 215, 230, .3);
 }
+[data-theme="godzilla"] {    /* charcoal hide, atomic breath blue, burning orange */
+  --main: #3d9bff;
+  --text: #c3c9cc;
+  --bright: #a9d8ff;
+  --accent: #ff8f3f;
+  --muted: #929a9e;
+  --dim: #2a62a8;
+  --bg: #0b0d0f;
+  --panel: #14171a;
+  --lift: #142f5c;
+  --fringe-l: rgba(255, 110, 30, .45);
+  --fringe-r: rgba(60, 130, 255, .5);
+}
 
 :root {
   --line: color-mix(in srgb, var(--main) 35%, transparent);

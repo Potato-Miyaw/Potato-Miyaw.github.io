@@ -16,7 +16,7 @@
 <script>
   // Pick a palette before the first paint, never the same one twice in a row.
   (() => {
-    const themes = ['pink', 'matrix', 'miku', 'neru', 'teto'];
+    const themes = ['pink', 'matrix', 'miku', 'neru', 'teto', 'godzilla'];
     let last;
     try { last = localStorage.getItem('theme'); } catch {}
     const pool = themes.filter(t => t !== last);
