@@ -225,6 +225,7 @@ article h3 { margin-bottom: .6rem; }
   fill: none;
   stroke: var(--dim);
   opacity: .6;
+  will-change: transform; /* own layer, so the windows aren't repainted with it */
 }
 .desk main { position: absolute; inset: 0 0 var(--task); max-width: none; pointer-events: none; }
 .desk .win {

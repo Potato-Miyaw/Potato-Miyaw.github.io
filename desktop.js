@@ -77,23 +77,53 @@ function tidy() {
   activate($('#projects'));
 }
 
-function drawPlot() {
-  const svg = $('#plot'), W = innerWidth, H = innerHeight - 48;
-  let seed = 7;
-  const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const edge = x => H * (.72 - .3 * x / W + .07 * Math.sin(x / W * 7));
+// The background: crosses drift down like snow, shrink away at the wave and
+// come out below it as circles. Everything is a function of the time in seconds.
+const plot = $('#plot');
+plot.innerHTML = '<path/><path stroke-width="2"/><path stroke-dasharray="4 8"/>';
+const [flakePath, wavePath, bandPath] = plot.children;
+const flakes = Array.from({ length: 150 }, () => ({
+  x: Math.random(), y: Math.random(), speed: 8 + 14 * Math.random(),
+  sway: 4 + 10 * Math.random(), phase: 2 * Math.PI * Math.random()
+}));
+
+function drawPlot(t) {
+  const W = innerWidth, H = innerHeight - 48;
+  const edge = x => H * (.72 - .3 * x / W + .06 * Math.sin(x / W * 7 - t * .6) + .02 * Math.sin(x / W * 15 + t * .4));
   const curve = d => Array.from({ length: 61 }, (_, i) => {
     const x = W * i / 60;
     return `${i ? 'L' : 'M'}${x.toFixed(1)} ${(edge(x) + d).toFixed(1)}`;
   }).join('');
   let marks = '';
-  for (let i = 0; i < 150; i++) {
-    const x = rand() * W, y = rand() * H, d = y - edge(x);
-    if (Math.abs(d) < 46) continue;
-    marks += d < 0 ? `M${x - 4} ${y}h8M${x} ${y - 4}v8` : `M${x - 4} ${y}a4 4 0 1 0 8 0a4 4 0 1 0-8 0`;
+  for (const f of flakes) {
+    const x = f.x * W + f.sway * Math.sin(t * .5 + f.phase);
+    const y = (f.y * H + f.speed * t) % (H + 12) - 6;
+    const d = y - edge(x), r = 4 * Math.min(1, Math.abs(d) / 46);
+    if (r < .4) continue;
+    const [X, Y, R, D] = [x, y, r, 2 * r].map(n => n.toFixed(1));
+    marks += d < 0
+      ? `M${(x - r).toFixed(1)} ${Y}h${D}M${X} ${(y - r).toFixed(1)}v${D}`
+      : `M${(x - r).toFixed(1)} ${Y}a${R} ${R} 0 1 0 ${D} 0a${R} ${R} 0 1 0-${D} 0`;
   }
-  svg.innerHTML = `<path d="${marks}"/><path d="${curve(0)}" stroke-width="2"/>` +
-    `<path d="${curve(-40)}${curve(40)}" stroke-dasharray="4 8"/>`;
+  flakePath.setAttribute('d', marks);
+  wavePath.setAttribute('d', curve(0));
+  bandPath.setAttribute('d', curve(-40) + curve(40));
+}
+
+// Redraw about 30 times a second, which is plenty at this speed.
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let frame = 0, drawn = 0;
+function animate(now) {
+  frame = requestAnimationFrame(animate);
+  if (now - drawn < 30) return;
+  drawn = now;
+  drawPlot(now / 1000);
+}
+function startPlot() {
+  cancelAnimationFrame(frame);
+  if (!isDesk()) return;
+  drawPlot(performance.now() / 1000);
+  if (!still.matches) frame = requestAnimationFrame(animate);
 }
 
 function openFromHash() {
@@ -103,9 +133,9 @@ function openFromHash() {
 
 function setMode() {
   root.classList.toggle('desk', wide.matches);
+  startPlot();
   if (wide.matches) {
     scrollTo(0, 0);
-    drawPlot();
     tidy();
     openFromHash();
   } else {
@@ -190,10 +220,11 @@ setInterval(tick, 10000);
 
 root.classList.add('js');
 wide.addEventListener('change', setMode);
+still.addEventListener('change', startPlot);
 addEventListener('hashchange', openFromHash);
 addEventListener('resize', () => {
   if (!isDesk()) return;
-  drawPlot();
+  startPlot();
   wins.filter(w => !w.hidden && !w.classList.contains('full')).forEach(keepInside);
 });
 setMode();
