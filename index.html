@@ -13,6 +13,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
+<script>
+  // Pick a palette before the first paint, never the same one twice in a row.
+  (() => {
+    const themes = ['pink', 'matrix', 'miku', 'neru', 'teto'];
+    let last;
+    try { last = localStorage.getItem('theme'); } catch {}
+    const pool = themes.filter(t => t !== last);
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    document.documentElement.dataset.theme = pick;
+    try { localStorage.setItem('theme', pick); } catch {}
+  })();
+</script>
 <script type="module" src="desktop.js"></script>
 </head>
 <body>
@@ -148,6 +160,7 @@
     <a href="#publication">Publication</a>
   </nav>
   <button type="button" id="tidy">Tidy</button>
+  <button type="button" id="theme"><span></span></button>
   <button type="button" id="crt" aria-pressed="true">CRT</button>
   <time id="clock"></time>
 </div>

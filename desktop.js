@@ -169,6 +169,18 @@ crt.onclick = () => {
   try { localStorage.setItem('crt', on ? 'on' : 'off'); } catch {}
 };
 
+const themes = ['pink', 'matrix', 'miku', 'neru', 'teto'];
+function setTheme(name) {
+  root.dataset.theme = name;
+  const label = name[0].toUpperCase() + name.slice(1);
+  $('#theme span').textContent = label;
+  $('#theme').setAttribute('aria-label', `Colours: ${label}. Switch to the next palette`);
+  $('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
+  try { localStorage.setItem('theme', name); } catch {}
+}
+setTheme(root.dataset.theme);
+$('#theme').onclick = () => setTheme(themes[(themes.indexOf(root.dataset.theme) + 1) % themes.length]);
+
 $('#tidy').onclick = tidy;
 
 const clock = $('#clock');

@@ -1,17 +1,78 @@
-/* Colours and type from my "Pink Phosphor CRT" Vencord theme. */
-:root {
-  --pink: #ff7eb6;
+/* One palette is picked at random per visit, by the script in index.html's head.
+   main: borders, icons, selection. accent: links. dim: the plot in the background. */
+:root {                      /* Pink, from my "Pink Phosphor CRT" Vencord theme */
+  --main: #ff7eb6;
+  --text: #ff7eb6;
   --bright: #ffc2de;
+  --accent: #ffc2de;
+  --muted: #cf7a9f;
   --dim: #a8567c;
-  --muted: #cf7a9f;          /* --dim, lifted so small text stays readable */
-  --line: rgba(255, 126, 182, .35);
   --bg: #0d060a;
   --panel: #12080d;
-  --glow: rgba(255, 126, 182, .55);
+  --lift: #3a142a;
+  --fringe-l: rgba(255, 40, 90, .45);
+  --fringe-r: rgba(40, 220, 255, .35);
+}
+[data-theme="matrix"] {      /* black and phosphor green */
+  --main: #00ff41;
+  --text: #2fdc5a;
+  --bright: #b6ffc6;
+  --accent: #b6ffc6;
+  --muted: #1fa945;
+  --dim: #008f11;
+  --bg: #000;
+  --panel: #020a04;
+  --lift: #03210b;
+  --fringe-l: transparent;
+  --fringe-r: transparent;
+}
+[data-theme="miku"] {        /* teal hair, grey shirt, magenta ties */
+  --main: #39c5bb;
+  --text: #bec8d1;
+  --bright: #86e6df;
+  --accent: #ff5fa2;
+  --muted: #8d9ca6;
+  --dim: #137a7f;
+  --bg: #0b1214;
+  --panel: #101a1d;
+  --lift: #12454a;
+  --fringe-l: rgba(225, 40, 133, .5);
+  --fringe-r: rgba(57, 197, 187, .4);
+}
+[data-theme="neru"] {        /* blonde hair, black and grey outfit */
+  --main: #ffd83d;
+  --text: #d3d1ca;
+  --bright: #ffe98a;
+  --accent: #ffd83d;
+  --muted: #a09d92;
+  --dim: #8f7a1f;
+  --bg: #0e0e0f;
+  --panel: #171718;
+  --lift: #3b3413;
+  --fringe-l: rgba(255, 150, 0, .4);
+  --fringe-r: rgba(200, 200, 210, .3);
+}
+[data-theme="teto"] {        /* cherry red hair and eyes, charcoal uniform */
+  --main: #f0476a;
+  --text: #ddd3d5;
+  --bright: #ffb3c0;
+  --accent: #ff8298;
+  --muted: #a8979b;
+  --dim: #97304a;
+  --bg: #121013;
+  --panel: #1b181c;
+  --lift: #4c1424;
+  --fringe-l: rgba(255, 20, 60, .5);
+  --fringe-r: rgba(210, 215, 230, .3);
+}
+
+:root {
+  --line: color-mix(in srgb, var(--main) 35%, transparent);
+  --glow: color-mix(in srgb, var(--main) 55%, transparent);
   --font: "IBM Plex Mono", "Courier New", monospace;
   --task: 48px;
   color-scheme: dark;
-  scrollbar-color: var(--pink) var(--bg);
+  scrollbar-color: var(--main) var(--bg);
 }
 
 * { box-sizing: border-box; min-width: 0; }
@@ -22,12 +83,12 @@ html { background: var(--bg); scroll-padding-top: 1rem; }
 body {
   margin: 0;
   padding: 2.5rem 1rem calc(var(--task) + 2rem);
-  background: radial-gradient(ellipse at 25% 35%, #3a142a, var(--bg) 75%) fixed;
-  color: var(--pink);
+  background: radial-gradient(ellipse at 25% 35%, var(--lift), var(--bg) 75%) fixed;
+  color: var(--text);
   font: 400 .9375rem/1.65 var(--font);
 }
 
-::selection { background: var(--pink); color: var(--bg); text-shadow: none; }
+::selection { background: var(--main); color: var(--bg); text-shadow: none; }
 
 h1, h2, h3, p { margin: 0; }
 h1, h2, h3 { color: var(--bright); text-transform: uppercase; letter-spacing: .08em; }
@@ -35,8 +96,8 @@ h1 { font-size: clamp(1.75rem, 8vw, 2.5rem); font-weight: 600; line-height: 1.12
 h2 { font-size: .875rem; font-weight: 600; }
 h3 { font-size: .9375rem; font-weight: 600; line-height: 1.45; }
 
-a { color: var(--bright); text-underline-offset: .2em; text-decoration-thickness: 1px; }
-a:hover { background: var(--pink); color: var(--bg); text-shadow: none; }
+a { color: var(--accent); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { background: var(--main); color: var(--bg); text-shadow: none; }
 
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 :is(a, button):focus-visible { outline: 2px solid var(--bright); outline-offset: 2px; }
@@ -56,8 +117,8 @@ header { position: relative; max-width: 46rem; margin: 0 auto 2rem; }
   font-size: .8125rem;
   text-decoration: none;
 }
-.shortcuts a:hover { background: rgba(255, 126, 182, .12); border-color: var(--line); color: var(--bright); }
-.shortcuts svg { width: 40px; fill: var(--bg); stroke: var(--pink); stroke-width: 1.5; }
+.shortcuts a:hover { background: color-mix(in srgb, var(--main) 12%, transparent); border-color: var(--line); color: var(--bright); }
+.shortcuts svg { width: 40px; fill: var(--bg); stroke: var(--main); stroke-width: 1.5; }
 
 #plot { display: none; }
 
@@ -99,7 +160,7 @@ article h3 { margin-bottom: .6rem; }
   display: flex;
   height: var(--task);
   background: var(--bg);
-  border-top: 1px solid var(--pink);
+  border-top: 1px solid var(--main);
   font-size: .8125rem;
 }
 .taskbar nav { display: flex; flex: 1; overflow-x: auto; scrollbar-width: none; }
@@ -109,21 +170,24 @@ article h3 { margin-bottom: .6rem; }
   align-items: center;
   padding: 0 .9rem;
   border-right: 1px solid var(--line);
-  color: var(--pink);
+  color: var(--text);
   text-decoration: none;
 }
 .taskbar :is(a, button):focus-visible { outline-offset: -4px; }
-.taskbar :is(a, button):hover { background: rgba(255, 126, 182, .12); color: var(--bright); }
+.taskbar :is(a, button):hover { background: color-mix(in srgb, var(--main) 12%, transparent); color: var(--bright); }
 .taskbar button { display: none; border-width: 0 0 0 1px; }
-.js #crt { display: flex; }
+.js :is(#crt, #theme) { display: flex; }
+#theme::before { content: ""; width: 12px; height: 12px; background: linear-gradient(90deg, var(--main) 50%, var(--accent) 50%); }
+#theme span { margin-left: 1ch; }
+@media (max-width: 600px) { #theme span { display: none; } }
 #crt::before { content: "[ ]"; margin-right: .5ch; }
 #crt[aria-pressed="true"]::before { content: "[x]"; }
 #clock { display: none; align-self: center; padding: 0 1rem; border-left: 1px solid var(--line); color: var(--bright); }
 
 /* ---- CRT effect, switchable from the taskbar ---- */
-.crt body { text-shadow: 0 0 5px rgba(255, 126, 182, .3); }
+.crt body { text-shadow: 0 0 5px color-mix(in srgb, var(--main) 30%, transparent); }
 .crt h1 {
-  text-shadow: -1px 0 rgba(255, 40, 90, .45), 1px 0 rgba(40, 220, 255, .35), 0 0 12px var(--glow);
+  text-shadow: -1px 0 var(--fringe-l), 1px 0 var(--fringe-r), 0 0 12px var(--glow);
 }
 .crt body::before {
   content: "";
@@ -142,7 +206,7 @@ article h3 { margin-bottom: .6rem; }
   z-index: 9998;
   height: 140px;
   pointer-events: none;
-  background: linear-gradient(transparent, rgba(255, 126, 182, .07), transparent);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--main) 7%, transparent), transparent);
   animation: roll 9s linear infinite;
 }
 @keyframes roll { to { transform: translateY(calc(100vh + 140px)); } }
@@ -175,9 +239,9 @@ article h3 { margin-bottom: .6rem; }
   resize: both;
   pointer-events: auto;
 }
-.desk .win.active { border-color: var(--pink); box-shadow: 0 0 14px rgba(255, 126, 182, .3); }
+.desk .win.active { border-color: var(--main); box-shadow: 0 0 14px color-mix(in srgb, var(--main) 30%, transparent); }
 .desk .bar { flex: none; cursor: move; user-select: none; touch-action: none; }
-.desk .active .bar { background: var(--pink); }
+.desk .active .bar { background: var(--main); }
 .desk .active .bar :is(h2, button) { color: var(--bg); text-shadow: none; }
 .desk .bar button {
   display: block;
@@ -186,7 +250,7 @@ article h3 { margin-bottom: .6rem; }
   border-left: 1px solid var(--line);
   font-weight: 600;
 }
-.desk .active .bar button { border-color: rgba(13, 6, 10, .35); }
+.desk .active .bar button { border-color: color-mix(in srgb, var(--bg) 35%, transparent); }
 .desk .bar button:hover { background: var(--bg); color: var(--bright) !important; }
 .desk .bar button:focus-visible { outline-offset: -4px; }
 .desk .active .bar button:focus-visible { outline-color: var(--bg); }
@@ -198,17 +262,17 @@ article h3 { margin-bottom: .6rem; }
 .desk #projects .body { display: grid; grid-template-columns: 12.5rem 1fr; padding: 0; overflow: hidden; }
 .desk .files { display: block; padding: .5rem 0; border-right: 1px solid var(--line); overflow: auto; }
 .files button { display: block; width: 100%; padding: .55rem .9rem; font-size: .8125rem; text-align: left; }
-.files button:hover { background: rgba(255, 126, 182, .12); }
+.files button:hover { background: color-mix(in srgb, var(--main) 12%, transparent); }
 .files button:focus-visible { outline-offset: -3px; }
-.files button[aria-pressed="true"] { background: var(--pink); color: var(--bg); text-shadow: none; }
+.files button[aria-pressed="true"] { background: var(--main); color: var(--bg); text-shadow: none; }
 .desk .detail { padding: 1.1rem; overflow: auto; }
 .desk article { margin: 0; padding: 0; border: 0; }
 .desk article:not(.on) { display: none; }
 
 .desk .taskbar button { display: flex; }
 .desk #clock { display: block; }
-.desk .taskbar a[aria-expanded="true"] { color: var(--bright); box-shadow: inset 0 -3px var(--pink); }
-.desk .taskbar a.active { background: var(--pink); color: var(--bg); text-shadow: none; }
+.desk .taskbar a[aria-expanded="true"] { color: var(--bright); box-shadow: inset 0 -3px var(--main); }
+.desk .taskbar a.active { background: var(--main); color: var(--bg); text-shadow: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   .desk .win.opening { animation: on .22s ease-out; }
