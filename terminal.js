@@ -46,7 +46,7 @@ export function startTerminal({ windows, openWindow, closeWindow, showProject, t
 
   const commands = {
     help: ['list the commands', () => print(...Object.entries(commands).filter(([, c]) => c[0]).map(([n, c]) => `${n.padEnd(10)}${c[0]}`))],
-    whoami: ['who I am', () => print(text($('h1')), text($('.sub')), '', ...$$('#about p').map(text))],
+    whoami: ['who I am', () => print(text($('h1 .hidden')), text($('.sub')), '', ...$$('#about p').map(text))],
     ls: ['list the windows', () => print(windows.join('  '))],
     projects: ['list my projects', () => print(...projects.map(([label], i) => `${i + 1}  ${label}`), 'Type open and a number to read one.')],
     open: ['open a window or project, e.g. open thesis', openAnything],

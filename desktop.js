@@ -4,6 +4,7 @@ import * as plot from './plot.js';
 import { themeEffect, onKonami } from './effects.js';
 import { startTerminal } from './terminal.js';
 import { startGame } from './game.js';
+import { startName } from './name.js';
 import { startPet } from './pet.js';
 
 const root = document.documentElement;
@@ -201,6 +202,7 @@ nameButton.type = 'button';
 nameButton.append(...$('h1').childNodes);
 nameButton.onclick = playTheme;
 $('h1').append(nameButton);
+startName(nameButton);
 onKonami(playTheme);
 
 // Dropping points on the background.

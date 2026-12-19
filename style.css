@@ -140,6 +140,9 @@ header { position: relative; max-width: 46rem; margin: 0 auto 2rem; }
 .js .taskbar .app { display: flex; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 h1 button { padding: 0; text-align: left; text-transform: inherit; letter-spacing: inherit; text-shadow: inherit; text-wrap: inherit; }
+h1 .word { white-space: nowrap; }
+h1 .word span { display: inline-block; transition: color .25s; }
+h1 .near, h1 button:active .word span { color: var(--accent); }
 
 /* small framed buttons */
 .keys { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
