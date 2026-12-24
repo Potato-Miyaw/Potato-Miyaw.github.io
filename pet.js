@@ -1,4 +1,5 @@
-// A small cat that walks along the taskbar and jumps onto windows.
+// A small cat that walks along the taskbar and jumps onto windows. It chases
+// the cursor, eats from the bowl on the right and dresses for the theme.
 // x is the middle of the cat and y is its feet, in pixels inside <main>.
 const W = 15, SIZE = 3, TALL = 36;
 
@@ -50,27 +51,84 @@ const frames = {
     '.#############.',
     '#######oo##oo#.',
     '##############.',
-    '.############..']
+    '.############..'],
+  eat1: [
+    '', '', '',
+    '.#........#...#',
+    '#.........##.##',
+    '#.........#####',
+    '#.########*o#o#',
+    '.#########*####',
+    '..########*####',
+    '..##.#...##.#..',
+    '..#..#...#..#..',
+    '..#..#...#..#..'],
+  eat2: [
+    '', '', '', '',
+    '.#........#...#',
+    '#.........##.##',
+    '#.########*####',
+    '.#########*o#o#',
+    '..########*####',
+    '..##.#...######',
+    '..#..#...#..#..',
+    '..#..#...#..#..']
 };
-const fill = { '#': 'fur', '*': 'collar', o: 'eye' };
+// 'h' hair, 'd' darker hair, 't' ribbon, 'r' red, 'w' white
+const fill = { '#': 'fur', '*': 'collar', o: 'eye', h: 'hair', d: 'shade', t: 'ribbon', r: 'red', w: 'white' };
 
-function draw(rows) {
-  const path = { fur: '', collar: '', eye: '' };
-  rows.forEach((row, y) => [...row].forEach((c, x) => { if (fill[c]) path[fill[c]] += `M${x} ${y}h1v1h-1z`; }));
-  return Object.entries(path).map(([name, d]) => `<path class="${name}" d="${d}"/>`).join('');
+// Where the top left of the head is in each frame. Costumes hang from there.
+const heads = { walk1: [10, 0], walk2: [10, 0], sit: [5, 0], sleep: [7.5, 6], eat1: [10, 3], eat2: [10, 4] };
+const costumes = {
+  pink: [[3, -1, ['h.h', 'hhh', 'h.h']]],
+  matrix: [[0, 3, ['ddddd', 'dd.dd']]],
+  miku: [[0, 2, ['hh.hh']], [-2, 1, ['.t', 'hh', 'hh', 'hh', 'hh', 'h.']], [5, 1, ['t.', 'hh', 'hh', 'hh', 'hh', '.h']]],
+  neru: [[0, 2, ['hhhh.']], [-3, 0, ['.hh', 'hht', 'hh.', 'hh.', 'hh.', '.h.']]],
+  teto: [[0, 2, ['hh.hh']], [-2, 1, ['hh', 'dd', 'hh', 'dd', '.h']], [5, 1, ['hh', 'dd', 'hh', 'dd', 'h.']]]
+};
+const hat = [[0, -2, ['..rrw', '.rrr.', '.rrr.', 'wwwww']]];
+const spines = {     // Godzilla's run down its back, so they depend on the pose
+  walk1: [3, 3, ['..h.h..', 'h.hhh.h']], walk2: [3, 3, ['..h.h..', 'h.hhh.h']],
+  sit: [2, 5, ['..h', '.hh', '..h', 'hh.', '.h.']],
+  sleep: [1, 5, ['..h.h.', '.hhhhh']],
+  eat1: [3, 4, ['..h.h..', 'h.hhh.h']], eat2: [3, 4, ['..h.h..', 'h.hhh.h']]
+};
+
+function draw(layers) {
+  return layers.map(([left, top, rows]) => {
+    const path = {};
+    rows.forEach((row, y) => [...row].forEach((c, x) => { if (fill[c]) path[fill[c]] = (path[fill[c]] ?? '') + `M${left + x} ${top + y}h1v1h-1z`; }));
+    return Object.entries(path).map(([name, d]) => `<path class="${name}" d="${d}"/>`).join('');
+  }).join('');
 }
+
+function dress(frame, theme, winter) {
+  const [hx, hy] = heads[frame];
+  const worn = [...(costumes[theme] ?? []), ...(winter ? hat : [])].map(([x, y, rows]) => [hx + x, hy + y, rows]);
+  if (theme === 'godzilla') worn.unshift(spines[frame]);
+  return draw([[0, 0, frames[frame]], ...worn]);
+}
+
+const bowlArt = food => draw([[0, 0, [food ? '..tttttt..' : '', food ? '.tttttttt.' : '', 'hhhhhhhhhh', '.hhhhhhhh.', '.hhhhhhhh.']]]);
+// What it says when stroked. Godzilla's cat answers another way.
+const words = { pink: '♥', matrix: '01', miku: '♪', neru: '...', teto: 'baguette' };
 
 const random = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
-export function startPet({ main, windows, isDesk }) {
+export function startPet({ main, windows, isDesk, season, feedLabel }) {
+  const root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const pet = document.createElement('div');
   pet.id = 'pet';
   pet.setAttribute('aria-hidden', 'true');
-  pet.innerHTML = `<svg viewBox="0 0 ${W} 12" width="${W * SIZE}" height="${TALL}" shape-rendering="crispEdges"></svg><i></i>`;
-  const [svg, bubble] = pet.children;
-  const art = Object.fromEntries(Object.entries(frames).map(([k, rows]) => [k, draw(rows)]));
+  pet.innerHTML = `<svg viewBox="0 0 ${W} 12" width="${W * SIZE}" height="${TALL}" shape-rendering="crispEdges"></svg><i></i><b></b>`;
+  const [svg, bubble, breath] = pet.children;
+  const bowl = document.createElement('button');
+  bowl.type = 'button';
+  bowl.id = 'bowl';
+  bowl.innerHTML = '<svg viewBox="0 0 10 5" width="30" height="15" shape-rendering="crispEdges" aria-hidden="true"></svg>';
+  const art = {};
 
   let here = true;
   try { here = localStorage.getItem('cat') !== 'away'; } catch {}
@@ -79,6 +137,10 @@ export function startPet({ main, windows, isDesk }) {
   let win = null;       // the window it is on, or null for the taskbar
   let along = 0;        // distance from that window's left edge
   let doing = 'sit', left = 2, target = 0, leap = null, steps = 0, last = 0, placed = false;
+  let food = false;     // is there something in the bowl
+  let hunt = 0;         // seconds left of chasing the cursor
+  let bored = 4;        // seconds until it feels like chasing again
+  const mouse = { x: 0, y: 0, on: false, moved: 0 };
 
   const visible = w => !w.hidden && !w.classList.contains('full');
   const z = w => +w.style.zIndex || 0;
@@ -86,7 +148,7 @@ export function startPet({ main, windows, isDesk }) {
   // The taskbar strip to the right of the points panel.
   function ground() {
     const panel = document.querySelector('#points').getBoundingClientRect();
-    return [panel.right + 34, main.clientWidth - 30];
+    return [panel.right + 34, main.clientWidth - 76];
   }
 
   function edges(w) {
@@ -113,10 +175,10 @@ export function startPet({ main, windows, isDesk }) {
     doing = 'walk';
   }
 
-  function jump(toWin, toX) {
+  function jump(toWin, toX, high = 46) {
     const toY = toWin ? toWin.offsetTop : main.clientHeight;
     const far = Math.hypot(toX - x, toY - y);
-    leap = { x, y, toWin, off: toWin ? toX - toWin.offsetLeft : toX, t: 0, time: clamp(far / 650, .35, .9) };
+    leap = { x, y, toWin, off: toWin ? toX - toWin.offsetLeft : toX, high, t: 0, time: clamp(far / 650, .35, .9) };
     if (Math.abs(toX - x) > 4) facing = Math.sign(toX - x);
     win = null;
     doing = 'jump';
@@ -137,7 +199,30 @@ export function startPet({ main, windows, isDesk }) {
     return spots[Math.floor(Math.random() * spots.length)];
   }
 
+  // Run after the cursor along whichever surface is nearest to it, and pounce.
+  function chase() {
+    const [a, b] = win ? edges(win) : ground();
+    const gap = top => Math.abs(top - 20 - mouse.y);
+    const better = [null, ...windows].filter(w => w !== win && (w ? clear(w, mouse.x) : mouse.x > ground()[0]))
+      .map(w => [w, gap(w ? w.offsetTop : main.clientHeight)]).sort((p, q) => p[1] - q[1])[0];
+    if (better && better[1] + 90 < gap(y)) return jump(better[0], better[0] ? mouse.x : clamp(mouse.x, ...ground()));
+    if (Math.abs(mouse.x - x) < 26 || mouse.x < a && x < a + 2 || mouse.x > b && x > b - 2) {
+      const up = y - mouse.y;
+      if (Math.abs(mouse.x - x) < 60 && up > 40 && up < 170) return jump(win, clamp(mouse.x, a, b), clamp(up - 20, 30, 110));
+      return rest('sit', .4);
+    }
+    walkTo(clamp(mouse.x, a, b));
+  }
+
   function choose() {
+    if (food) {
+      const [, b] = ground();
+      if (win) return jump(null, clamp(x + 120, ground()[0], b));
+      if (Math.abs(x - b) > 2) return walkTo(b);
+      facing = 1;
+      return rest('eat', 3.2);
+    }
+    if (hunt > 0) return chase();
     const dice = Math.random();
     const spot = !win && dice < .35 && perch();
     if (spot) return jump(...spot);
@@ -158,8 +243,11 @@ export function startPet({ main, windows, isDesk }) {
   }
 
   function paint() {
-    const frame = doing === 'walk' ? (steps % 20 < 10 ? 'walk1' : 'walk2') : doing === 'jump' ? 'walk2' : doing;
-    if (frame !== shown) svg.innerHTML = art[shown = frame];
+    const frame = doing === 'walk' ? (steps % 20 < 10 ? 'walk1' : 'walk2') : doing === 'jump' ? 'walk2'
+      : doing === 'eat' ? (left % .5 < .25 ? 'eat1' : 'eat2') : doing;
+    const theme = root.dataset.theme, winter = season.get() === 'snow', look = `${frame} ${theme} ${winter}`;
+    if (look !== shown) svg.innerHTML = art[shown = look] ??= dress(frame, theme, winter);
+    pet.classList.toggle('left', facing < 0);
     svg.style.transform = facing < 0 ? 'scaleX(-1)' : '';
     pet.classList.toggle('asleep', doing === 'sleep');
     pet.style.transform = `translate(${Math.round(x - W * SIZE / 2)}px, ${Math.round(y - TALL)}px)`;
@@ -167,19 +255,22 @@ export function startPet({ main, windows, isDesk }) {
 
   function update(dt) {
     if (doing === 'jump') {
+      // The window was closed or maximised in mid-air.
+      if (leap.toWin && !visible(leap.toWin)) return fall();
       leap.t = Math.min(1, leap.t + dt / leap.time);
       const { t, toWin } = leap;
       const toX = toWin ? toWin.offsetLeft + leap.off : leap.off;
       const toY = toWin ? toWin.offsetTop : main.clientHeight;
       x = leap.x + (toX - leap.x) * t;
-      y = leap.y + (toY - leap.y) * t - Math.sin(t * Math.PI) * 46;
+      y = leap.y + (toY - leap.y) * t - Math.sin(t * Math.PI) * leap.high;
       if (t < 1) return;
       win = toWin;
       along = leap.off;
       if (win && !clear(win, x)) return fall();
-      return rest('sit', random(1, 3));
+      return rest('sit', food || hunt > 0 ? .25 : random(1, 3));
     }
 
+    if (win && !visible(win)) return fall();
     if (win) {
       // Ride along if the window is dragged; drop if it goes away or gets covered.
       const [a, b] = edges(win);
@@ -191,17 +282,41 @@ export function startPet({ main, windows, isDesk }) {
       x = clamp(x, a, b);
       y = main.clientHeight;
     }
+    season.tread(win, x);
+
+    // A cursor moving about nearby is worth chasing, for a while.
+    hunt -= dt;
+    bored -= dt;
+    mouse.moved *= Math.exp(-1.5 * dt);
+    if (!mouse.on || food) hunt = 0;
+    else if (bored < 0 && doing !== 'sleep' && doing !== 'eat' && mouse.moved > 160 && Math.hypot(mouse.x - x, mouse.y - y) < 380) {
+      hunt = random(6, 9);
+      bored = hunt + random(12, 22);
+      say('!');
+      return chase();
+    }
+    if (hunt > 0 && doing === 'walk') {
+      const [a, b] = win ? edges(win) : ground();
+      target = clamp(mouse.x, a, b);
+    }
 
     if (doing === 'walk') {
       const [a, b] = win ? edges(win) : ground();
       target = clamp(target, a, b);
-      const step = Math.min(52 * dt, Math.abs(target - x));
+      const step = Math.min((food || hunt > 0 ? 170 : 52) * dt, Math.abs(target - x));
       if (Math.abs(target - x) > 1) facing = Math.sign(target - x);
       x += step * Math.sign(target - x);
       steps += step;
       if (win) along = x - win.offsetLeft;
       if (Math.abs(target - x) < 1) choose();
-    } else if ((left -= dt) < 0) choose();
+    } else if ((left -= dt) < 0) {
+      if (doing === 'eat') {
+        fillBowl(false);
+        say('♥');
+        return rest('sit', 3);
+      }
+      choose();
+    }
   }
 
   function loop(now) {
@@ -209,12 +324,13 @@ export function startPet({ main, windows, isDesk }) {
     const dt = Math.min((now - last) / 1000, .1);
     last = now;
     const show = here && isDesk() && !windows.some(w => !w.hidden && w.classList.contains('full'));
-    if (pet.hidden === show) pet.hidden = !show;
+    if (pet.hidden === show) pet.hidden = bowl.hidden = !show;
     if (!show) return;
     if (!placed) {
       placed = true;
       x = ground()[1] - 60;
     }
+    bowl.style.transform = `translate(${main.clientWidth - 44}px, ${main.clientHeight - 23}px)`;
     if (still.matches) {
       doing = 'sit';
       win = null;
@@ -225,18 +341,56 @@ export function startPet({ main, windows, isDesk }) {
   }
 
   pet.onclick = () => {
-    if (doing === 'jump') return;
-    say(doing === 'sleep' ? '?' : '♥');
+    if (doing === 'jump' || doing === 'eat') return;
+    if (doing !== 'sleep' && root.dataset.theme === 'godzilla') {
+      breath.className = '';
+      void breath.offsetWidth;
+      breath.className = 'on';
+      return still.matches || rest('sit', 1.2);
+    }
+    say(doing === 'sleep' ? '?' : words[root.dataset.theme] ?? '♥');
     if (!still.matches) jump(win, x);
   };
 
-  main.append(pet);
+  function fillBowl(on) {
+    food = on;
+    bowl.firstChild.innerHTML = bowlArt(on);
+  }
+
+  // Returns whether the cat is around to eat it.
+  function feed() {
+    if (!here || !isDesk()) return false;
+    if (still.matches) say('♥');
+    else if (!food) {
+      fillBowl(true);
+      hunt = 0;
+      if (doing !== 'jump') { say('!'); choose(); }
+    }
+    return true;
+  }
+  bowl.onclick = feed;
+  const label = () => { bowl.title = feedLabel(); bowl.setAttribute('aria-label', bowl.title); };
+  label();
+  fillBowl(false);
+
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    if (mouse.on) mouse.moved += Math.hypot(e.clientX - mouse.x, e.clientY - mouse.y);
+    mouse.on = !e.buttons;       // not while a window is being dragged
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+  });
+  root.addEventListener('pointerleave', () => { mouse.on = false; });
+
+  bowl.hidden = pet.hidden = true;
+  main.append(bowl, pet);
   requestAnimationFrame(loop);
 
   // Send the cat away or call it back. Returns whether it is here now.
-  return function toggle() {
+  function toggle() {
     here = !here;
     try { localStorage.setItem('cat', here ? 'here' : 'away'); } catch {}
     return here;
-  };
+  }
+  return { toggle, feed, label };
 }

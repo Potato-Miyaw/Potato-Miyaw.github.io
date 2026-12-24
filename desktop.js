@@ -7,6 +7,7 @@ import { startTerminal } from './terminal.js';
 import { startGame } from './game.js';
 import { startName } from './name.js';
 import { startPet } from './pet.js';
+import { startSeason, seasons } from './season.js';
 
 const root = document.documentElement;
 const $ = (s, el = document) => el.querySelector(s);
@@ -271,13 +272,14 @@ const openProject = id => {
   if (isDesk()) goTo($('#projects'));
   else $('#' + id).scrollIntoView();
 };
-const toggleCat = startPet({ main, windows: wins, isDesk });
+const season = startSeason({ main, windows: wins, isDesk });
+const cat = startPet({ main, windows: wins, isDesk, season, feedLabel: () => t('Feed the cat') });
 startTerminal({
   windows: wins.map(w => w.id),
   openWindow: id => goTo($('#' + id)),
   closeWindow: id => isDesk() && close($('#' + id)),
   showProject: openProject,
-  themes, getTheme: () => root.dataset.theme, setTheme, toggleCrt, toggleCat, isDesk,
+  themes, getTheme: () => root.dataset.theme, setTheme, toggleCrt, cat, season, seasons, isDesk,
   playEffect: playTheme, shutDown
 });
 startGame({ openThesis: () => openProject('p-resumes') });
@@ -301,6 +303,7 @@ langButton.onclick = () => setLang(getLang() === 'fr' ? 'en' : 'fr');
 onLang(() => {
   nameLang();
   nameTheme();
+  cat.label();
   showFit();
   tick();
   if (!isDesk()) return;

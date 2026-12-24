@@ -441,7 +441,12 @@ article h3 { margin-bottom: .6rem; }
 .desk article { margin: 0; padding: 0; border: 0; }
 .desk article:not(.on) { display: none; }
 
-#pet { display: none; }
+#season, #pet, #bowl { display: none; }
+/* Above the cat, so its paws sink into the snow. */
+.desk #season { position: absolute; inset: 0; z-index: 8001; display: block; width: 100%; height: 100%; color: color-mix(in srgb, var(--bright) 30%, #fff); pointer-events: none; }
+.desk #bowl:not([hidden]) { position: absolute; top: 0; left: 0; z-index: 7999; display: block; padding: 8px 4px 0; pointer-events: auto; }
+#bowl svg { display: block; }
+#bowl:hover svg { filter: brightness(1.25); }
 .desk #pet:not([hidden]) {
   position: absolute;
   top: 0;
@@ -453,12 +458,24 @@ article h3 { margin-bottom: .6rem; }
   cursor: pointer;
   pointer-events: auto;
 }
-#pet svg { display: block; }
-#pet .fur { fill: var(--bright); }
+#pet svg { display: block; overflow: visible; }
+#pet { --fur: var(--bright); }
+:is([data-theme="miku"], [data-theme="neru"], [data-theme="teto"]) #pet { --fur: color-mix(in srgb, var(--text) 85%, #fff); }
+[data-theme="godzilla"] #pet { --fur: #75818a; }
+#pet .fur { fill: var(--fur); }
+:is(#pet, #bowl) .hair { fill: var(--main); }
+:is(#pet, #bowl) .ribbon { fill: var(--accent); }
+#pet .shade { fill: var(--dim); }
+#pet .red { fill: #d8263c; }
+#pet .white { fill: #fff; }
 #pet .collar { fill: var(--accent); }
 #pet .eye { fill: var(--bg); }
-#pet i { position: absolute; left: 50%; bottom: 100%; color: var(--accent); font-style: normal; opacity: 0; }
+#pet i { position: absolute; left: 50%; translate: -50%; white-space: nowrap; bottom: 100%; color: var(--accent); font-style: normal; opacity: 0; }
 #pet i.up { animation: float 1.1s ease-out; }
+#pet b { position: absolute; left: 100%; top: 8px; width: 120px; height: 7px; background: linear-gradient(90deg, #fff, var(--main) 40%, transparent); box-shadow: 0 0 10px var(--main); transform-origin: left; opacity: 0; pointer-events: none; }
+#pet.left b { left: auto; right: 100%; transform-origin: right; background: linear-gradient(270deg, #fff, var(--main) 40%, transparent); }
+#pet b.on { animation: breath 1s ease-out; }
+@keyframes breath { 0% { transform: scaleX(0); opacity: 1; } 35%, 70% { transform: none; opacity: 1; } 100% { transform: scaleY(0); opacity: 0; } }
 #pet.asleep::after { content: "z"; position: absolute; right: -6px; top: -4px; color: var(--text); font-size: .75rem; animation: float 2.4s ease-out infinite; }
 @keyframes float { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-18px); } }
 

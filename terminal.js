@@ -25,7 +25,7 @@ function anchor(label, href) {
   return a;
 }
 
-export function startTerminal({ windows, openWindow, closeWindow, showProject, themes, getTheme, setTheme, toggleCrt, toggleCat, isDesk, playEffect, shutDown }) {
+export function startTerminal({ windows, openWindow, closeWindow, showProject, themes, getTheme, setTheme, toggleCrt, cat, season, seasons, isDesk, playEffect, shutDown }) {
   const projects = () => $$('.files button').map(b => [text(b), b.dataset.show]);
   const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   // French words for the same windows, accents optional.
@@ -71,7 +71,16 @@ export function startTerminal({ windows, openWindow, closeWindow, showProject, t
       print(t('Now in English.'));
     }],
     effect: ["play this theme's effect", () => { playEffect(); print(t('Done.')); }],
-    cat: ['send the cat away or call it back', () => print(t(!isDesk() ? 'The cat needs a bigger screen.' : toggleCat() ? 'The cat is back.' : 'The cat left.'))],
+    cat: ['send the cat away or call it back', () => print(t(!isDesk() ? 'The cat needs a bigger screen.' : cat.toggle() ? 'The cat is back.' : 'The cat left.'))],
+    feed: ['feed the cat', () => print(t(!isDesk() ? 'The cat needs a bigger screen.' : cat.feed() ? 'Dinner is in the bowl.' : 'The cat is away. Type cat to call it back.'))],
+    season: ['change the weather, e.g. season snow', name => {
+      const pick = name.toLowerCase(), all = [...seasons, 'auto', 'off'];
+      if (!isDesk()) return print(t('The weather needs a bigger screen.'));
+      if (pick && !all.includes(pick)) return print(t('No season called "{name}". Available: {list}', { name, list: all.join(', ') }));
+      if (pick) season.set(pick);
+      print(t('Now: {name}', { name: season.get() || 'off' }));
+      if (!pick) print(t('Available: {list}', { list: all.join(', ') }));
+    }],
     crt: ['turn the screen effect on or off', () => print(t(toggleCrt() ? 'CRT on.' : 'CRT off.'))],
     clear: ['clear the screen', () => log.replaceChildren()],
     exit: ['close the terminal', () => closeWindow('terminal')],
@@ -111,6 +120,7 @@ export function startTerminal({ windows, openWindow, closeWindow, showProject, t
       const words = input.value.split(' '), last = words.pop().toLowerCase();
       const pool = !words.length ? Object.keys(commands).filter(n => commands[n][0])
         : words[0] === 'theme' ? themes
+        : words[0] === 'season' ? [...seasons, 'auto', 'off']
         : words[0] === 'lang' ? ['en', 'fr']
         : words[0] === 'open' ? [...windows, ...Object.keys(nicknames)] : [];
       const hits = pool.filter(n => n.startsWith(last) && n !== last);
