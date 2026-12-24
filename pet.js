@@ -275,7 +275,7 @@ export function startPet({ main, windows, isDesk, season, feedLabel, holdLabel }
     const theme = root.dataset.theme, winter = season.get() === 'snow', look = `${frame} ${theme} ${winter}`;
     if (look !== shown) svg.innerHTML = art[shown = look] ??= dress(frame, theme, winter);
     pet.classList.toggle('left', facing < 0);
-    svg.style.transform = `${doing === 'held' ? `rotate(${swing.toFixed(1)}deg)` : ''} ${facing < 0 ? 'scaleX(-1)' : ''}`;
+    svg.style.transform = `rotate(${doing === 'held' ? swing.toFixed(1) : 0}deg) scaleX(${facing < 0 ? -1 : 1})`;
     pet.classList.toggle('held', doing === 'held');
     pet.classList.toggle('asleep', doing === 'sleep');
     pet.style.transform = `translate(${Math.round(x - W * SIZE / 2)}px, ${Math.round(y - TALL)}px)`;
@@ -430,6 +430,7 @@ export function startPet({ main, windows, isDesk, season, feedLabel, holdLabel }
     mouse.on = !e.buttons;       // not while a window is being dragged
     mouse.x = e.clientX;
     mouse.y = e.clientY;
+    if (!(e.buttons & 2)) letGo();   // in case the release was missed
   });
   root.addEventListener('pointerleave', () => { mouse.on = false; });
 

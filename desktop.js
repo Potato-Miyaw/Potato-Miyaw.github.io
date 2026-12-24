@@ -6,7 +6,7 @@ import { themeEffect, onKonami } from './effects.js';
 import { startTerminal } from './terminal.js';
 import { startGame } from './game.js';
 import { startName } from './name.js';
-import { startPet } from './pet.js';
+import { startPet } from './pet.js?v=8';
 import { startSeason, seasons } from './season.js';
 
 const root = document.documentElement;
