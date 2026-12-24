@@ -273,7 +273,7 @@ const openProject = id => {
   else $('#' + id).scrollIntoView();
 };
 const season = startSeason({ main, windows: wins, isDesk });
-const cat = startPet({ main, windows: wins, isDesk, season, feedLabel: () => t('Feed the cat') });
+const cat = startPet({ main, windows: wins, isDesk, season, feedLabel: () => t('Feed the cat'), holdLabel: () => t('Hold the right mouse button to carry the cat') });
 startTerminal({
   windows: wins.map(w => w.id),
   openWindow: id => goTo($('#' + id)),

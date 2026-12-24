@@ -115,6 +115,7 @@ export const fr = {
   'The cat needs a bigger screen.': "Le chat a besoin d'un écran plus grand.",
   'The cat is back.': 'Le chat est revenu.',
   'The cat left.': 'Le chat est parti.',
+  'Hold the right mouse button to carry the cat': 'Maintenez le clic droit pour porter le chat',
   'Feed the cat': 'Nourrir le chat',
   'feed the cat': 'nourrir le chat',
   'Dinner is in the bowl.': 'Le repas est servi.',

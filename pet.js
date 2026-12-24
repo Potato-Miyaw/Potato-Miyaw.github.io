@@ -1,5 +1,6 @@
 // A small cat that walks along the taskbar and jumps onto windows. It chases
-// the cursor, eats from the bowl on the right and dresses for the theme.
+// the cursor, eats from the bowl on the right and dresses for the theme. Hold
+// the right mouse button to carry it.
 // x is the middle of the cat and y is its feet, in pixels inside <main>.
 const W = 15, SIZE = 3, TALL = 36;
 
@@ -52,6 +53,19 @@ const frames = {
     '#######oo##oo#.',
     '##############.',
     '.############..'],
+  held: [
+    '.....#...#.....',
+    '.....##.##.....',
+    '.....#####.....',
+    '.....#o#o#.....',
+    '.....#####.....',
+    '......***......',
+    '....#######....',
+    '....#.###.#....',
+    '....#.###.#....',
+    '......####.....',
+    '.....##.###....',
+    '.....#...#.#...'],
   eat1: [
     '', '', '',
     '.#........#...#',
@@ -78,7 +92,7 @@ const frames = {
 const fill = { '#': 'fur', '*': 'collar', o: 'eye', h: 'hair', d: 'shade', t: 'ribbon', r: 'red', w: 'white' };
 
 // Where the top left of the head is in each frame. Costumes hang from there.
-const heads = { walk1: [10, 0], walk2: [10, 0], sit: [5, 0], sleep: [7.5, 6], eat1: [10, 3], eat2: [10, 4] };
+const heads = { walk1: [10, 0], walk2: [10, 0], sit: [5, 0], held: [5, 0], sleep: [7.5, 6], eat1: [10, 3], eat2: [10, 4] };
 const costumes = {
   pink: [[3, -1, ['h.h', 'hhh', 'h.h']]],
   matrix: [[0, 3, ['ddddd', 'dd.dd']]],
@@ -90,6 +104,7 @@ const hat = [[0, -2, ['..rrw', '.rrr.', '.rrr.', 'wwwww']]];
 const spines = {     // Godzilla's run down its back, so they depend on the pose
   walk1: [3, 3, ['..h.h..', 'h.hhh.h']], walk2: [3, 3, ['..h.h..', 'h.hhh.h']],
   sit: [2, 5, ['..h', '.hh', '..h', 'hh.', '.h.']],
+  held: [3, 5, ['.h', 'h.', '.h', 'h.', '.h']],
   sleep: [1, 5, ['..h.h.', '.hhhhh']],
   eat1: [3, 4, ['..h.h..', 'h.hhh.h']], eat2: [3, 4, ['..h.h..', 'h.hhh.h']]
 };
@@ -116,7 +131,7 @@ const words = { pink: '♥', matrix: '01', miku: '♪', neru: '...', teto: 'bagu
 const random = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
-export function startPet({ main, windows, isDesk, season, feedLabel }) {
+export function startPet({ main, windows, isDesk, season, feedLabel, holdLabel }) {
   const root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const pet = document.createElement('div');
@@ -140,6 +155,8 @@ export function startPet({ main, windows, isDesk, season, feedLabel }) {
   let food = false;     // is there something in the bowl
   let hunt = 0;         // seconds left of chasing the cursor
   let bored = 4;        // seconds until it feels like chasing again
+  let swing = 0;        // how far it tilts while being carried, in degrees
+  let carried = 0;      // when it was last put down, to hold back the right-click menu
   const mouse = { x: 0, y: 0, on: false, moved: 0 };
 
   const visible = w => !w.hidden && !w.classList.contains('full');
@@ -159,7 +176,7 @@ export function startPet({ main, windows, isDesk, season, feedLabel }) {
   function clear(w, px) {
     const top = w.offsetTop;
     const [a, b] = edges(w);
-    if (!visible(w) || top < TALL || px < a - 1 || px > b + 1) return false;
+    if (!visible(w) || top < 24 || px < a - 1 || px > b + 1) return false;
     return !windows.some(o => o !== w && visible(o) && z(o) > z(w) &&
       px + 20 > o.offsetLeft && px - 20 < o.offsetLeft + o.offsetWidth &&
       top > o.offsetTop && top - TALL < o.offsetTop + o.offsetHeight);
@@ -187,6 +204,16 @@ export function startPet({ main, windows, isDesk, season, feedLabel }) {
   function fall() {
     const [a, b] = ground();
     jump(null, clamp(x, a, b));
+  }
+
+  // Put down: land on the first window below, or on the taskbar.
+  function letGo() {
+    if (doing !== 'held') return;
+    carried = performance.now();
+    swing = hunt = 0;
+    bored = 8;
+    const below = windows.filter(w => w.offsetTop > y - 14 && clear(w, x)).sort((a, b) => a.offsetTop - b.offsetTop)[0];
+    jump(below ?? null, below ? x : clamp(x, ...ground()), 0);
   }
 
   // Somewhere on a window the cat could land, near to where it is now.
@@ -248,12 +275,20 @@ export function startPet({ main, windows, isDesk, season, feedLabel }) {
     const theme = root.dataset.theme, winter = season.get() === 'snow', look = `${frame} ${theme} ${winter}`;
     if (look !== shown) svg.innerHTML = art[shown = look] ??= dress(frame, theme, winter);
     pet.classList.toggle('left', facing < 0);
-    svg.style.transform = facing < 0 ? 'scaleX(-1)' : '';
+    svg.style.transform = `${doing === 'held' ? `rotate(${swing.toFixed(1)}deg)` : ''} ${facing < 0 ? 'scaleX(-1)' : ''}`;
+    pet.classList.toggle('held', doing === 'held');
     pet.classList.toggle('asleep', doing === 'sleep');
     pet.style.transform = `translate(${Math.round(x - W * SIZE / 2)}px, ${Math.round(y - TALL)}px)`;
   }
 
   function update(dt) {
+    if (doing === 'held') {
+      const toX = clamp(mouse.x, 20, main.clientWidth - 20);
+      swing += (clamp((toX - x) * 2.5, -38, 38) - swing) * (1 - Math.exp(-9 * dt));
+      x = toX;
+      y = clamp(mouse.y + TALL - 8, TALL, main.clientHeight);
+      return;
+    }
     if (doing === 'jump') {
       // The window was closed or maximised in mid-air.
       if (leap.toWin && !visible(leap.toWin)) return fall();
@@ -325,7 +360,7 @@ export function startPet({ main, windows, isDesk, season, feedLabel }) {
     last = now;
     const show = here && isDesk() && !windows.some(w => !w.hidden && w.classList.contains('full'));
     if (pet.hidden === show) pet.hidden = bowl.hidden = !show;
-    if (!show) return;
+    if (!show) return letGo();
     if (!placed) {
       placed = true;
       x = ground()[1] - 60;
@@ -341,7 +376,7 @@ export function startPet({ main, windows, isDesk, season, feedLabel }) {
   }
 
   pet.onclick = () => {
-    if (doing === 'jump' || doing === 'eat') return;
+    if (['jump', 'eat', 'held'].includes(doing)) return;
     if (doing !== 'sleep' && root.dataset.theme === 'godzilla') {
       breath.className = '';
       void breath.offsetWidth;
@@ -351,6 +386,22 @@ export function startPet({ main, windows, isDesk, season, feedLabel }) {
     say(doing === 'sleep' ? '?' : words[root.dataset.theme] ?? '♥');
     if (!still.matches) jump(win, x);
   };
+
+  pet.addEventListener('pointerdown', e => {
+    if (e.button !== 2 || still.matches) return;
+    pet.setPointerCapture(e.pointerId);
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    win = leap = null;
+    doing = 'held';
+    say('!?');
+  });
+  pet.addEventListener('pointerup', letGo);
+  pet.addEventListener('lostpointercapture', letGo);
+  // The menu opens on release on Windows and on press elsewhere.
+  document.addEventListener('contextmenu', e => {
+    if (doing === 'held' || performance.now() - carried < 200) e.preventDefault();
+  });
 
   function fillBowl(on) {
     food = on;
@@ -364,12 +415,12 @@ export function startPet({ main, windows, isDesk, season, feedLabel }) {
     else if (!food) {
       fillBowl(true);
       hunt = 0;
-      if (doing !== 'jump') { say('!'); choose(); }
+      if (doing !== 'jump' && doing !== 'held') { say('!'); choose(); }
     }
     return true;
   }
   bowl.onclick = feed;
-  const label = () => { bowl.title = feedLabel(); bowl.setAttribute('aria-label', bowl.title); };
+  const label = () => { pet.title = holdLabel?.() ?? ''; bowl.title = feedLabel(); bowl.setAttribute('aria-label', bowl.title); };
   label();
   fillBowl(false);
 
