@@ -1,5 +1,6 @@
 // Turns the page's sections into draggable windows on wide screens.
 // Without this script, or on a phone, the page is a normal scrolling document.
+import { t, getLang, setLang, onLang } from './lang.js';
 import * as plot from './plot.js';
 import { themeEffect, onKonami } from './effects.js';
 import { startTerminal } from './terminal.js';
@@ -18,6 +19,7 @@ const link = win => $(`.taskbar a[href="#${win.id}"]`);
 const shortcut = win => $(`.shortcuts a[href="#${win.id}"]`);
 const isDesk = () => root.classList.contains('desk');
 let top = 1;
+let tidied = false; // still laid out as tidy() left it
 
 function activate(win) {
   wins.forEach(w => {
@@ -34,6 +36,7 @@ function setOpen(win, on) {
 }
 
 function open(win) {
+  tidied = false;
   if (win.hidden) {
     win.hidden = false;
     win.classList.add('opening');
@@ -46,6 +49,7 @@ function open(win) {
 }
 
 function close(win) {
+  tidied = false;
   win.hidden = true;
   setOpen(win, false);
   const next = wins.filter(w => !w.hidden).sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
@@ -92,6 +96,7 @@ function tidy() {
     setOpen(w, !w.hidden);
   });
   activate($('#projects'));
+  tidied = true;
 }
 
 function openFromHash() {
@@ -121,7 +126,7 @@ function setMode() {
 
 wins.forEach(win => {
   const bar = $('.bar', win);
-  win.addEventListener('pointerdown', () => isDesk() && activate(win));
+  win.addEventListener('pointerdown', () => { tidied = false; if (isDesk()) activate(win); });
   win.addEventListener('focusin', () => isDesk() && !win.classList.contains('active') && activate(win));
   win.addEventListener('animationend', () => win.classList.remove('opening'));
   $('.close', win).onclick = () => close(win);
@@ -178,12 +183,16 @@ function toggleCrt() {
 crt.onclick = toggleCrt;
 
 const themes = ['pink', 'matrix', 'miku', 'neru', 'teto', 'godzilla'];
+function nameTheme() {
+  const name = root.dataset.theme;
+  const label = name[0].toUpperCase() + name.slice(1);
+  $('#theme span').textContent = label;
+  $('#theme').setAttribute('aria-label', t('Colours: {name}. Switch to the next palette', { name: label }));
+}
 function setTheme(name) {
   plot.stopEffect();
   root.dataset.theme = name;
-  const label = name[0].toUpperCase() + name.slice(1);
-  $('#theme span').textContent = label;
-  $('#theme').setAttribute('aria-label', `Colours: ${label}. Switch to the next palette`);
+  nameTheme();
   $('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
   try { localStorage.setItem('theme', name); } catch {}
 }
@@ -208,16 +217,21 @@ onKonami(playTheme);
 // Dropping points on the background.
 const marks = $$('[data-mark]');
 marks.forEach(b => { b.onclick = () => marks.forEach(m => m.setAttribute('aria-pressed', m === b)); });
+let fit = null;
+function showFit() {
+  $('#fit').textContent = fit ? t('The line fits {right} of {total} points.', { right: fit[0], total: fit[1] }) : '';
+}
 function addPoints(list) {
-  const [right, total] = plot.addPoints(list);
-  $('#fit').textContent = `The line fits ${right} of ${total} points.`;
+  fit = plot.addPoints(list);
+  showFit();
   $('#clear').hidden = false;
 }
 plot.onBackgroundClick((x, y) => isDesk() && addPoints([{ x, y, below: $('[data-mark="circle"]').getAttribute('aria-pressed') === 'true' }]));
 $('#example').onclick = () => { plot.clearPoints(); addPoints(plot.examplePoints()); };
 $('#clear').onclick = () => {
   plot.clearPoints();
-  $('#fit').textContent = '';
+  fit = null;
+  showFit();
   $('#clear').hidden = true;
   $('#example').focus();
 };
@@ -269,9 +283,31 @@ startTerminal({
 startGame({ openThesis: () => openProject('p-resumes') });
 
 const clock = $('#clock');
-const tick = () => { clock.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+const tick = () => { clock.textContent = new Date().toLocaleTimeString(getLang() === 'fr' ? 'fr' : [], { hour: '2-digit', minute: '2-digit' }); };
 tick();
 setInterval(tick, 10000);
+
+// The button names the language it switches to, in that language.
+const langButton = $('#lang');
+function nameLang() {
+  const other = getLang() === 'fr' ? 'en' : 'fr';
+  langButton.textContent = other.toUpperCase();
+  langButton.lang = other;
+  langButton.title = other === 'fr' ? 'Passer en français' : 'Switch to English';
+  langButton.setAttribute('aria-label', `${other.toUpperCase()}: ${langButton.title}`);
+}
+nameLang();
+langButton.onclick = () => setLang(getLang() === 'fr' ? 'en' : 'fr');
+onLang(() => {
+  nameLang();
+  nameTheme();
+  showFit();
+  tick();
+  if (!isDesk()) return;
+  // French runs longer, so lay the windows out again unless someone has moved them.
+  if (tidied) tidy();
+  else wins.filter(w => !w.hidden && !w.classList.contains('full')).forEach(keepInside);
+});
 
 root.classList.add('js');
 wide.addEventListener('change', setMode);

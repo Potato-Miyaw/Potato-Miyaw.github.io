@@ -1,5 +1,6 @@
 // One hidden effect per theme. Click my name, enter the Konami code, or type
 // "effect" in the terminal.
+import { t } from './lang.js';
 import { playEffect, ripple } from './plot.js';
 
 const root = document.documentElement;
@@ -21,13 +22,13 @@ function message(done) {
   note.className = 'note';
   note.setAttribute('role', 'status');
   const from = document.createElement('strong');
-  from.textContent = 'New message from Neru';
+  from.textContent = t('New message from Neru');
   const body = document.createElement('p');
-  body.textContent = texts[Math.floor(Math.random() * texts.length)];
+  body.textContent = t(texts[Math.floor(Math.random() * texts.length)]);
   const ok = document.createElement('button');
   ok.type = 'button';
   ok.className = 'key';
-  ok.textContent = 'Close';
+  ok.textContent = t('Close');
   const end = () => { if (note.isConnected) { note.remove(); done(); } };
   ok.onclick = end;
   note.append(from, body, ok);

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script>
   // Pick a palette before the first paint, never the same one twice in a row.
   (() => {
@@ -23,6 +23,11 @@
     const pick = pool[Math.floor(Math.random() * pool.length)];
     document.documentElement.dataset.theme = pick;
     try { localStorage.setItem('theme', pick); } catch {}
+    // French for ?lang=fr, a saved choice, or a French browser.
+    let lang = new URLSearchParams(location.search).get('lang');
+    try { lang ||= localStorage.getItem('lang'); } catch {}
+    lang ||= navigator.language;
+    document.documentElement.lang = /^fr/i.test(lang) ? 'fr' : 'en';
     // A short start-up screen, only on someone's first visit.
     try {
       if (!localStorage.getItem('booted') && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('boot');
@@ -30,7 +35,7 @@
     } catch {}
   })();
 </script>
-<script type="module" src="desktop.js?v=4"></script>
+<script type="module" src="desktop.js?v=5"></script>
 </head>
 <body>
 <div id="boot" aria-hidden="true">
@@ -216,6 +221,7 @@
     <a class="app" href="#game">Spot the fake</a>
   </nav>
   <button type="button" id="tidy">Tidy</button>
+  <button type="button" id="lang"></button>
   <button type="button" id="theme"><span></span></button>
   <button type="button" id="crt" aria-pressed="true">CRT</button>
   <button type="button" id="off" aria-label="Shut down" title="Shut down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v6M4.5 3.8a5.5 5.5 0 1 0 7 0"/></svg></button>

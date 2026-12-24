@@ -1,5 +1,7 @@
 // Spot the hallucination: one of the four extracted facts isn't in the resume.
 // The resumes and the "model output" were written for the game.
+import { t, onLang } from './lang.js';
+
 const rounds = [
   {
     resume: 'Data analyst at a food distributor, 2021 to 2023. Built the weekly sales reports in SQL and Power BI. BSc Statistics, 2021.',
@@ -15,7 +17,7 @@ const rounds = [
   },
   {
     resume: 'Backend developer. Moved a payments service from PHP to Go, and response time fell from 900 ms to 300 ms. Left in 2024 to study.',
-    facts: [['Languages', 'PHP, Go'], ['Result', 'Response time cut by about 67%'], ['Left', '2024']],
+    facts: [['Programming languages', 'PHP, Go'], ['Result', 'Response time cut by about 67%'], ['Left', '2024']],
     fake: ['Reason for leaving', 'Moved to a senior role'],
     why: "They left to study. The 67% isn't written in the resume either, but it follows from the numbers, so it's supported."
   },
@@ -43,27 +45,31 @@ const shuffle = list => list.map(v => [Math.random(), v]).sort((a, b) => a[0] - 
 
 export function startGame({ openThesis }) {
   let round = 0, score = 0;
+  let before = 0;     // score when this round began
+  let redraw = null;
 
   function ask(focus) {
+    before = score;
+    redraw = () => { score = before; ask(false); };
     const { resume, facts, fake, why } = rounds[round];
-    const heading = make('h3', { textContent: `Resume ${round + 1} of ${rounds.length}`, tabIndex: -1 });
+    const heading = make('h3', { textContent: t('Resume {n} of {total}', { n: round + 1, total: rounds.length }), tabIndex: -1 });
     const result = make('div', { className: 'result' });
     result.setAttribute('role', 'status');
     const options = make('div', { className: 'facts' });
     for (const fact of shuffle([...facts, fake])) {
-      const button = make('button', { type: 'button' }, make('span', { className: 'tools', textContent: fact[0] }), fact[1]);
+      const button = make('button', { type: 'button' }, make('span', { className: 'tools', textContent: t(fact[0]) }), t(fact[1]));
       if (fact === fake) button.dataset.fake = '';
       button.onclick = () => {
         const right = fact === fake;
         score += right;
         for (const b of options.children) {
           b.disabled = true;
-          if ('fake' in b.dataset) b.append(make('em', { textContent: 'invented' }));
+          if ('fake' in b.dataset) b.append(make('em', { textContent: t('invented') }));
         }
         button.classList.add('picked');
-        const next = make('button', { type: 'button', className: 'key', textContent: round + 1 < rounds.length ? 'Next resume' : 'See my score' });
+        const next = make('button', { type: 'button', className: 'key', textContent: t(round + 1 < rounds.length ? 'Next resume' : 'See my score') });
         next.onclick = () => { round++; round < rounds.length ? ask(true) : finish(); };
-        result.append(make('p', {}, make('strong', { textContent: right ? 'Right. ' : 'Not that one. ' }), why), next);
+        result.append(make('p', {}, make('strong', { textContent: t(right ? 'Right.' : 'Not that one.') + ' ' }), t(why)), next);
         next.focus({ preventScroll: true });
         next.scrollIntoView({ block: 'nearest' });
       };
@@ -71,27 +77,29 @@ export function startGame({ openThesis }) {
     }
     box.replaceChildren(
       heading,
-      make('blockquote', { textContent: resume }),
-      make('p', { textContent: 'A model pulled out these four facts. Which one did it invent?' }),
+      make('blockquote', { textContent: t(resume) }),
+      make('p', { textContent: t('A model pulled out these four facts. Which one did it invent?') }),
       options, result
     );
     if (focus) heading.focus({ preventScroll: true });
     box.parentElement.scrollTop = 0;
   }
 
-  function finish() {
-    const heading = make('h3', { textContent: `You caught ${score} of ${rounds.length}`, tabIndex: -1 });
-    const thesis = make('button', { type: 'button', className: 'key', textContent: 'Read about the thesis' });
+  function finish(focus = true) {
+    redraw = () => finish(false);
+    const heading = make('h3', { textContent: t('You caught {score} of {total}', { score, total: rounds.length }), tabIndex: -1 });
+    const thesis = make('button', { type: 'button', className: 'key', textContent: t('Read about the thesis') });
     thesis.onclick = openThesis;
-    const again = make('button', { type: 'button', className: 'key', textContent: 'Play again' });
+    const again = make('button', { type: 'button', className: 'key', textContent: t('Play again') });
     again.onclick = () => { round = score = 0; ask(true); };
     box.replaceChildren(
       heading,
-      make('p', { textContent: "My part of the master's thesis was getting software to make this check: is what the model extracted actually in the resume? I compared five ways of doing it." }),
+      make('p', { textContent: t("My part of the master's thesis was getting software to make this check: is what the model extracted actually in the resume? I compared five ways of doing it.") }),
       make('div', { className: 'keys' }, thesis, again)
     );
-    heading.focus({ preventScroll: true });
+    if (focus) heading.focus({ preventScroll: true });
   }
 
+  onLang(() => redraw());
   ask(false);
 }

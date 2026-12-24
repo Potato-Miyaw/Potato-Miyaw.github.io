@@ -203,6 +203,9 @@ article h3 { margin-bottom: .6rem; }
 .facts em { position: absolute; top: .45rem; right: .9rem; font-size: .8125rem; font-style: normal; }
 .result > * { margin-top: .8rem; scroll-margin: 1.1rem; }
 
+/* Don't flash the English text while the French loads; show it anyway after 2 s. */
+[lang="fr"]:not(.js) body { visibility: hidden; animation: show 0s 2s forwards; }
+
 /* ---- taskbar ---- */
 .taskbar {
   position: fixed;
@@ -227,7 +230,7 @@ article h3 { margin-bottom: .6rem; }
 .taskbar :is(a, button):focus-visible { outline-offset: -4px; }
 .taskbar :is(a, button):hover { background: color-mix(in srgb, var(--main) 12%, transparent); color: var(--bright); }
 .taskbar button { display: none; border-width: 0 0 0 1px; }
-.js :is(#crt, #theme) { display: flex; }
+.js :is(#crt, #theme, #lang) { display: flex; }
 #theme::before { content: ""; width: 12px; height: 12px; background: linear-gradient(90deg, var(--main) 50%, var(--accent) 50%); }
 #theme span { margin-left: 1ch; }
 @media (max-width: 600px) { #theme span { display: none; } }
